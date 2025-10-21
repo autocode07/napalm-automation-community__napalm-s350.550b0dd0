@@ -528,21 +528,15 @@ class S350Driver(NetworkDriver):
 
     def is_alive(self):
         """Returns an indication of the state of the connection."""
-        null = chr(0)
-
         if self.device is None:
             return {'is_alive': False}
-
-        # Send a NUL byte to keep the connection alive.
+    
         try:
-            self.device.write_channel(null)
-            return {'is_alive': self.device.remote_conn.transport.is_active()}
-        except (socket.error, EOFError):
-            # If we couldn't send it, the connection is not available.
+            # Try to send a simple command to verify the connection is alive
+            self.device.send_command('show version', expect_string=r'#')
+            return {'is_alive': True}
+        except Exception:
             return {'is_alive': False}
-
-        # If we made it here, assume the worst.
-        return {'is_alive': False}
 
     @property
     def dest_file_system(self):
