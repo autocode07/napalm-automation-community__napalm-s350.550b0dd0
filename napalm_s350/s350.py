@@ -128,42 +128,6 @@ class S350Driver(NetworkDriver):
         uptime_sec = (int(days) * 86400) + (int(hours) * 3600) + (int(minutes) * 60) + int(seconds)
         return uptime_sec
 
-    def get_arp_table(self, vrf=""):
-        """
-        Get the ARP table, the age isn't readily available so we leave that out for now.
-
-        vrf is needed for test - no support on s350
-        """
-
-        arp_table = []
-
-        output = self._send_command('show arp')
-
-        for line in output.splitlines():
-            # A VLAN may not be set for the entry
-            if 'vlan' not in line:
-                continue
-            if len(line.split()) == 4:
-                interface, ip, mac, _ = line.split()
-            elif len(line.split()) == 5:
-                if1, if2, ip, mac, _ = line.split()
-                interface = "{} {}".format(if1, if2)
-            elif len(line.split()) == 6:
-                _, _, interface, ip, mac, _ = line.split()
-            else:
-                raise ValueError('Unexpected output: {}'.format(line.split()))
-
-            entry = {
-                'interface': interface,
-                'mac': napalm.base.helpers.mac(mac),
-                'ip': ip,
-                'age': 0.0,
-            }
-
-            arp_table.append(entry)
-
-        return arp_table
-
     def get_config(self, retrieve='all', full=False, sanitized=False):
         """
         get_config for S350. Since this firmware doesn't support a candidate
@@ -428,17 +392,6 @@ class S350Driver(NetworkDriver):
             neighbors[local_port] = neighbor_list
 
         return neighbors
-
-    def _get_lldp_line_value(self, line):
-        """
-        Safe-ish method to get the value from an 'lldp neighbors $IF' line.
-        """
-        try:
-            value = line.split(':')[1:][0].strip()
-        except KeyError:
-            value = u'N/A'
-
-        return value
 
     def get_lldp_neighbors_detail(self, interface=""):
         """
