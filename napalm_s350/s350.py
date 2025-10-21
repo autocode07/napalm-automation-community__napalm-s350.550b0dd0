@@ -36,7 +36,7 @@ import napalm.base.constants as C
 import napalm.base.helpers
 
 
-class S350Driver(NetworkDriver):
+class S350Driver():
     """Napalm driver for S350."""
 
     def __init__(self, hostname, username, password, timeout=60, optional_args=None):
