@@ -90,12 +90,8 @@ class S350Driver(NetworkDriver):
         self.device.enable()
 
     def _discover_file_system(self):
-        try:
-            return self.device._autodetect_fs()
-        except Exception:
-            msg = "Netmiko _autodetect_fs failed (to work around specify " \
-                  "dest_file_system in optional_args)."
-            raise CommandErrorException(msg)
+        """TODO: Implement this function"""
+        pass
 
     def close(self):
         """Close the connection to the device."""
