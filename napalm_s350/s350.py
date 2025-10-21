@@ -169,26 +169,43 @@ class S350Driver(NetworkDriver):
         get_config for S350. Since this firmware doesn't support a candidate
         configuration we leave it empty.
         """
-
-        configs = {
-            'startup': '',
-            'running': '',
-            'candidate': '',
-        }
-
-        if retrieve in ('all', 'startup'):
-            startup = self._send_command('show startup-config')
-            configs['startup'] = self._get_config_filter(startup)
-
+        configs = {'startup': '', 'running': '', 'candidate': ''}
+    
         if retrieve in ('all', 'running'):
-            # IOS supports "full" only on "show running-config"
-            run_full = " detailed" if full else ""
-            running = self._send_command('show running-config' + run_full)
-            configs['running'] = self._get_config_filter(running)
-
-        if sanitized:
-            configs = self._get_config_sanitized(configs)
-
+            # Get running configuration
+            running_config = self._send_command('show running-config')
+        
+            # Apply filtering unless full config is requested
+            if not full:
+                running_config = self._get_config_filter(running_config)
+        
+            # Apply sanitization if requested
+            if sanitized:
+                running_config = self._get_config_sanitized(running_config)
+        
+            configs['running'] = running_config
+    
+        if retrieve in ('all', 'startup'):
+            # Get startup configuration
+            try:
+                startup_config = self._send_command('show startup-config')
+            
+                # Apply filtering unless full config is requested
+                if not full:
+                    startup_config = self._get_config_filter(startup_config)
+            
+                # Apply sanitization if requested
+                if sanitized:
+                    startup_config = self._get_config_sanitized(startup_config)
+            
+                configs['startup'] = startup_config
+            except:
+                # If startup-config is not available, leave it empty
+                configs['startup'] = ''
+    
+        # Candidate configuration is not supported on S350
+        configs['candidate'] = ''
+    
         return configs
 
     def _get_config_filter(self, config):
