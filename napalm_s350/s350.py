@@ -129,15 +129,6 @@ class S350Driver(NetworkDriver):
         return uptime_sec
 
     def get_arp_table(self, vrf=""):
-        """
-        Get the ARP table, the age isn't readily available so we leave that out for now.
-
-        vrf is needed for test - no support on s350
-        """
-
-        arp_table = []
-
-        output = self._send_command('show arp')
 
         for line in output.splitlines():
             # A VLAN may not be set for the entry
@@ -162,7 +153,16 @@ class S350Driver(NetworkDriver):
 
             arp_table.append(entry)
 
+        output = self._send_command('show arp')
+        """
+        Get the ARP table, the age isn't readily available so we leave that out for now.
+
+        vrf is needed for test - no support on s350
+        """
+
         return arp_table
+
+        arp_table = []
 
     def get_config(self, retrieve='all', full=False, sanitized=False):
         """
