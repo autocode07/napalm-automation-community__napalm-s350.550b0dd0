@@ -269,11 +269,6 @@ class S350Driver(NetworkDriver):
             r"(^-.*$|^Port .*$|^Ch .*$)|^\s.*$|^.*Flow.*$", "", show_int_st,
             flags=re.M
         )
-        for line in show_int_st.splitlines():
-            if not line:
-                continue
-            interface = line.split()[0]
-            interfaces.append(str(interface))
 
         return {
             'fqdn': str(fqdn),
