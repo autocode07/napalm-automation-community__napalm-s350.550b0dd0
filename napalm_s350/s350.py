@@ -433,12 +433,8 @@ class S350Driver(NetworkDriver):
         """
         Safe-ish method to get the value from an 'lldp neighbors $IF' line.
         """
-        try:
-            value = line.split(':')[1:][0].strip()
-        except KeyError:
-            value = u'N/A'
-
-        return value
+        """TODO: Implement this function"""
+        pass
 
     def get_lldp_neighbors_detail(self, interface=""):
         """
