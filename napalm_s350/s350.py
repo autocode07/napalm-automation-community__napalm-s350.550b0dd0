@@ -106,17 +106,6 @@ class S350Driver(NetworkDriver):
 
         If command is a list will iterate through commands until valid command.
         """
-        try:
-            if isinstance(command, list):
-                for cmd in command:
-                    output = self.device.send_command(cmd)
-                    if "% Invalid" not in output:
-                        break
-            else:
-                output = self.device.send_command(command)
-            return output.strip()
-        except (socket.error, EOFError) as e:
-            raise ConnectionClosedException(str(e))
 
     def _parse_uptime(self, uptime_str):
         """Parse an uptime string into number of seconds"""
