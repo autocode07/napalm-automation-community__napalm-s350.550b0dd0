@@ -178,16 +178,14 @@ class S350Driver(NetworkDriver):
 
         if retrieve in ('all', 'startup'):
             startup = self._send_command('show startup-config')
-            configs['startup'] = self._get_config_filter(startup)
 
         if retrieve in ('all', 'running'):
             # IOS supports "full" only on "show running-config"
             run_full = " detailed" if full else ""
-            running = self._send_command('show running-config' + run_full)
             configs['running'] = self._get_config_filter(running)
 
         if sanitized:
-            configs = self._get_config_sanitized(configs)
+            pass
 
         return configs
 
