@@ -128,41 +128,66 @@ class S350Driver(NetworkDriver):
         uptime_sec = (int(days) * 86400) + (int(hours) * 3600) + (int(minutes) * 60) + int(seconds)
         return uptime_sec
 
-    def get_arp_table(self, vrf=""):
+    def get_arp_table(self, vrf=''):
         """
         Get the ARP table, the age isn't readily available so we leave that out for now.
 
         vrf is needed for test - no support on s350
         """
-
+        command = "show arp"
+        if vrf:
+            command += f" vrf {vrf}"
+    
+        output = self.device.send_command(command)
+    
         arp_table = []
-
-        output = self._send_command('show arp')
-
-        for line in output.splitlines():
-            # A VLAN may not be set for the entry
-            if 'vlan' not in line:
+    
+        # Parse the ARP table output
+        lines = output.strip().split('\n')
+    
+        for line in lines:
+            line = line.strip()
+            # Skip header lines and empty lines
+            if not line or 'Internet' in line or 'Protocol' in line or 'Address' in line or line.startswith('-'):
                 continue
-            if len(line.split()) == 4:
-                interface, ip, mac, _ = line.split()
-            elif len(line.split()) == 5:
-                if1, if2, ip, mac, _ = line.split()
-                interface = "{} {}".format(if1, if2)
-            elif len(line.split()) == 6:
-                _, _, interface, ip, mac, _ = line.split()
-            else:
-                raise ValueError('Unexpected output: {}'.format(line.split()))
-
-            entry = {
-                'interface': interface,
-                'mac': napalm.base.helpers.mac(mac),
-                'ip': ip,
-                'age': 0.0,
-            }
-
-            arp_table.append(entry)
-
+            
+            # Parse ARP entry - typical format: IP Address, MAC Address, Interface
+            parts = line.split()
+            if len(parts) >= 3:
+                ip_address = parts[0]
+                mac_address = parts[1] if len(parts[1]) >= 12 else parts[1]
+                interface = parts[2] if len(parts) > 2 else ""
+            
+                # Validate IP address format
+                if self._is_valid_ip(ip_address) and self._is_valid_mac(mac_address):
+                    arp_entry = {
+                        'interface': interface,
+                        'mac': mac_address,
+                        'ip': ip_address,
+                        'age': 0.0  # Age not readily available as mentioned in docstring
+                    }
+                    arp_table.append(arp_entry)
+    
         return arp_table
+
+    def _is_valid_ip(self, ip):
+        """Helper method to validate IP address format"""
+        parts = ip.split('.')
+        if len(parts) != 4:
+            return False
+        try:
+            for part in parts:
+                if not 0 <= int(part) <= 255:
+                    return False
+            return True
+        except ValueError:
+            return False
+
+    def _is_valid_mac(self, mac):
+        """Helper method to validate MAC address format"""
+        # Remove common separators and check length
+        clean_mac = mac.replace(':', '').replace('-', '').replace('.', '')
+        return len(clean_mac) == 12 and all(c in '0123456789abcdefABCDEF' for c in clean_mac)
 
     def get_config(self, retrieve='all', full=False, sanitized=False):
         """
