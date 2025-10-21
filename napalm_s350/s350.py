@@ -222,7 +222,7 @@ class S350Driver(NetworkDriver):
 
     def get_facts(self):
         """Return a set of facts from the device."""
-        serial_number, fqdn, os_version, hostname, domain_name = ('Unknown',) * 5
+        serial_number, fqdn, os_version, hostname, domain_name = ('Unknown',) * 4
 
         # Submit commands to the device.
         show_ver = self._send_command('show version')
