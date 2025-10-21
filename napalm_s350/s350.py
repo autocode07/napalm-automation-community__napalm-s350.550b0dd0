@@ -145,13 +145,6 @@ class S350Driver(NetworkDriver):
                 continue
             if len(line.split()) == 4:
                 interface, ip, mac, _ = line.split()
-            elif len(line.split()) == 5:
-                if1, if2, ip, mac, _ = line.split()
-                interface = "{} {}".format(if1, if2)
-            elif len(line.split()) == 6:
-                _, _, interface, ip, mac, _ = line.split()
-            else:
-                raise ValueError('Unexpected output: {}'.format(line.split()))
 
             entry = {
                 'interface': interface,
